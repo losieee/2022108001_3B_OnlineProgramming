@@ -12,7 +12,7 @@ public class InventoryManager : MonoBehaviour
     UnityMainThreadDispatcher dispatcher;
 
     [Header("Firebase")]
-    [SerializeField] string databaseUrl = "https://myproject-76240-default-rtdb.asia-southeast1.firebasedatabase.app/";
+    [SerializeField] string databaseUrl = "https://shingutest-d42fa-default-rtdb.asia-southeast1.firebasedatabase.app/";
 
     [Header("UI")]
     [SerializeField] Text PotionCountText;
