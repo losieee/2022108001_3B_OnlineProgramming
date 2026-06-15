@@ -18,7 +18,7 @@ public class UserRegister : MonoBehaviour
     [SerializeField] Text CheckText;
 
     [Header("Scene")]
-    [SerializeField] string NextSceneName = "MainScene";
+    [SerializeField] string NextSceneName = "LoginRegisterScene";
     [SerializeField] bool LoadNextSceneAfterRegister = false;
 
     void Start()
@@ -96,6 +96,10 @@ public class UserRegister : MonoBehaviour
 
             dispatcher.Enqueue(() =>
             {
+                Debug.Log("회원가입 성공");
+                Debug.Log("userKey = " + userKey);
+                Debug.Log("nickName = " + nickName);
+
                 PlayerPrefs.SetString("UserKey", userKey);
                 PlayerPrefs.SetString("UserNickName", nickName);
                 PlayerPrefs.Save();

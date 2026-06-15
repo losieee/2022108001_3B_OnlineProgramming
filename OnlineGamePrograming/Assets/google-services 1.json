@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "479882304702",
+    "firebase_url": "https://shingutest-d42fa-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "shingutest-d42fa",
+    "storage_bucket": "shingutest-d42fa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:479882304702:android:8b293094b8370abab492ef",
+        "android_client_info": {
+          "package_name": "com.DefaultCompany.OnlineGamePrograming"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPtXosxvTpznz8fFJyBLFzU8nl3P9MWCY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:479882304702:android:7e31d9793f562dfbb492ef",
+        "android_client_info": {
+          "package_name": "com.DefaultCompany.Unity_Multiplayer_Server3D"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPtXosxvTpznz8fFJyBLFzU8nl3P9MWCY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

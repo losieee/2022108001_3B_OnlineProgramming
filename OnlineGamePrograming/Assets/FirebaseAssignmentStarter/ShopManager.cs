@@ -3,6 +3,7 @@ using Newtonsoft.Json;
 using PimDeWitte.UnityMainThreadDispatcher;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class ShopManager : MonoBehaviour
@@ -17,6 +18,8 @@ public class ShopManager : MonoBehaviour
     [Header("UI")]
     [SerializeField] Text CoinText;
     [SerializeField] Text MessageText;
+    [SerializeField] string NextSceneName = "InventoryScene";
+    
 
     string userKey;
     int currentCoin;
@@ -24,11 +27,15 @@ public class ShopManager : MonoBehaviour
 
     void Start()
     {
-        database = FirebaseDatabase.GetInstance(databaseUrl);
+        database = FirebaseDatabase.GetInstance("https://shingutest-d42fa-default-rtdb.asia-southeast1.firebasedatabase.app/");
         reference = database.RootReference;
         dispatcher = UnityMainThreadDispatcher.Instance();
 
+        
+
         userKey = PlayerPrefs.GetString("UserKey");
+
+        
 
         if (string.IsNullOrEmpty(userKey))
         {
@@ -39,8 +46,11 @@ public class ShopManager : MonoBehaviour
         LoadUserData();
     }
 
-    void LoadUserData()
+
+    public void LoadUserData()
     {
+        userKey = PlayerPrefs.GetString("UserKey");
+
         reference
             .Child("UserInfo")
             .Child(userKey)
@@ -76,19 +86,19 @@ public class ShopManager : MonoBehaviour
         CoinText.text = "Coin : " + currentCoin;
     }
 
-    public void OnClickBuyPotion()
+    public void OnClickBuyAntidote()
     {
-        BuyItem("Potion", 100);
+        BuyItem("antidote", 100);
     }
 
-    public void OnClickBuyBomb()
+    public void OnClickBuyCleaningbrush()
     {
-        BuyItem("Bomb", 200);
+        BuyItem("cleaning brush", 500);
     }
 
-    public void OnClickBuyTicket()
+    public void OnClickBuyGun()
     {
-        BuyItem("Ticket", 300);
+        BuyItem("Gun", 200);
     }
 
     void BuyItem(string itemName, int price)
@@ -139,8 +149,15 @@ public class ShopManager : MonoBehaviour
                 dispatcher.Enqueue(() =>
                 {
                     RefreshUI();
-                    MessageText.text = boughtItemName + " 구매 완료";
+                    MessageText.text = boughtItemName + " 를 구매 하였습니다. ";
                 });
             });
+    }
+    public void LoadInventory()
+    {
+        Debug.Log("LoadInventory 호출됨");
+        Debug.Log("씬 이름 : " + NextSceneName);
+        SceneManager.LoadScene(NextSceneName);
+        
     }
 }

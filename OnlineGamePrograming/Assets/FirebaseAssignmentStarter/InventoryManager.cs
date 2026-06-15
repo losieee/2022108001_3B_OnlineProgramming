@@ -15,9 +15,9 @@ public class InventoryManager : MonoBehaviour
     [SerializeField] string databaseUrl = "https://shingutest-d42fa-default-rtdb.asia-southeast1.firebasedatabase.app/";
 
     [Header("UI")]
-    [SerializeField] Text PotionCountText;
-    [SerializeField] Text BombCountText;
-    [SerializeField] Text TicketCountText;
+    [SerializeField] Text AntidoteCountText;
+    [SerializeField] Text CleaningBrushCountText;
+    [SerializeField] Text GunCountText;
     [SerializeField] Text MessageText;
 
     string userKey;
@@ -25,7 +25,7 @@ public class InventoryManager : MonoBehaviour
 
     void Start()
     {
-        database = FirebaseDatabase.GetInstance(databaseUrl);
+        database = FirebaseDatabase.GetInstance("https://shingutest-d42fa-default-rtdb.asia-southeast1.firebasedatabase.app/");
         reference = database.RootReference;
         dispatcher = UnityMainThreadDispatcher.Instance();
 
@@ -40,7 +40,24 @@ public class InventoryManager : MonoBehaviour
         LoadInventory();
     }
 
-    void LoadInventory()
+    public void Load()
+    {
+        database = FirebaseDatabase.GetInstance("https://shingutest-d42fa-default-rtdb.asia-southeast1.firebasedatabase.app/");
+        reference = database.RootReference;
+        dispatcher = UnityMainThreadDispatcher.Instance();
+
+        userKey = PlayerPrefs.GetString("UserKey");
+
+        if (string.IsNullOrEmpty(userKey))
+        {
+            MessageText.text = "로그인 정보가 없습니다.";
+            return;
+        }
+
+        LoadInventory();
+    }
+
+    public void LoadInventory()
     {
         reference
             .Child("UserInfo")
@@ -57,34 +74,36 @@ public class InventoryManager : MonoBehaviour
                     });
                     return;
                 }
-
-                DataSnapshot snapshot = task.Result;
-
-                if (snapshot.Value == null)
+                if (task.IsCompleted)
                 {
+                    DataSnapshot snapshot = task.Result;
+
+                    if (snapshot.Value == null)
+                    {
+                        dispatcher.Enqueue(() =>
+                        {
+                            MessageText.text = "인벤토리 데이터가 없습니다.";
+                        });
+                        return;
+                    }
+
+                    string inventoryJson = snapshot.Value.ToString();
+                    inventory = JsonConvert.DeserializeObject<Dictionary<string, int>>(inventoryJson);
+
                     dispatcher.Enqueue(() =>
                     {
-                        MessageText.text = "인벤토리 데이터가 없습니다.";
+                        RefreshUI();
+                        MessageText.text = "인벤토리 불러오기 완료";
                     });
-                    return;
                 }
-
-                string inventoryJson = snapshot.Value.ToString();
-                inventory = JsonConvert.DeserializeObject<Dictionary<string, int>>(inventoryJson);
-
-                dispatcher.Enqueue(() =>
-                {
-                    RefreshUI();
-                    MessageText.text = "인벤토리 불러오기 완료";
-                });
             });
     }
 
     void RefreshUI()
     {
-        PotionCountText.text = "Potion : " + GetItemCount("Potion");
-        BombCountText.text = "Bomb : " + GetItemCount("Bomb");
-        TicketCountText.text = "Ticket : " + GetItemCount("Ticket");
+        AntidoteCountText.text = "antidote : " + GetItemCount("antidote");
+        CleaningBrushCountText.text = "cleaning brush : " + GetItemCount("cleaning brush");
+        GunCountText.text = "Gun : " + GetItemCount("Gun");
     }
 
     int GetItemCount(string itemName)
@@ -97,26 +116,31 @@ public class InventoryManager : MonoBehaviour
         return 0;
     }
 
-    public void OnClickUsePotion()
+    public void OnClickUseAntidote()
     {
-        UseItem("Potion");
+        UseItem("antidote");
     }
 
-    public void OnClickUseBomb()
+    public void OnClickUseCleaningbrush()
     {
-        UseItem("Bomb");
+        UseItem("cleaning brush");
     }
 
-    public void OnClickUseTicket()
+    public void OnClickUseGun()
     {
-        UseItem("Ticket");
+        UseItem("Gun");
     }
 
     void UseItem(string itemName)
     {
-        if (!inventory.ContainsKey(itemName) || inventory[itemName] <= 0)
+        if (!inventory.ContainsKey(itemName))
         {
-            MessageText.text = itemName + " 개수가 부족합니다.";
+            MessageText.text = itemName + " 아이템이 구매가 필요합니다.";
+            return;
+        }
+        if(inventory[itemName] <= 0)
+        {
+            MessageText.text = itemName + " 아이템이 부족합니다.";
             return;
         }
 
@@ -143,12 +167,14 @@ public class InventoryManager : MonoBehaviour
                     });
                     return;
                 }
-
-                dispatcher.Enqueue(() =>
+                if (task.IsCompleted)
                 {
-                    RefreshUI();
-                    MessageText.text = usedItemName + " 사용 완료";
-                });
+                    dispatcher.Enqueue(() =>
+                    {
+                        RefreshUI();
+                        MessageText.text = usedItemName + " 를 사용하였습니다!";
+                    });
+                }
             });
     }
 }

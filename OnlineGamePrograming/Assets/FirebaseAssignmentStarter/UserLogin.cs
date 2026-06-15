@@ -18,8 +18,8 @@ public class UserLogin : MonoBehaviour
     [SerializeField] Text CheckText;
 
     [Header("Scene")]
-    [SerializeField] string NextSceneName = "MainScene";
-    [SerializeField] bool LoadNextSceneAfterLogin = false;
+    [SerializeField] string NextSceneName = "ShopScene";
+    [SerializeField] bool LoadNextSceneAfterLogin = true;
 
     void Start()
     {
@@ -73,6 +73,10 @@ public class UserLogin : MonoBehaviour
 
                 foreach (DataSnapshot userSnapshot in snapshot.Children)
                 {
+
+                    Debug.Log("찾은 Key = " + userSnapshot.Key);
+                    Debug.Log("찾은 NickName = " + userSnapshot.Child("NickName").Value);
+
                     string userKey = userSnapshot.Key;
 
                     dispatcher.Enqueue(() =>
@@ -82,6 +86,8 @@ public class UserLogin : MonoBehaviour
                         PlayerPrefs.Save();
 
                         CheckText.text = "로그인 성공";
+                        Debug.Log("로그인 성공 : " + userKey);
+
 
                         if (LoadNextSceneAfterLogin)
                         {
