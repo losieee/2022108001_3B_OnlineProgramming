@@ -4,7 +4,7 @@ using PimDeWitte.UnityMainThreadDispatcher;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-
+using UnityEngine.SceneManagement;
 public class InventoryManager : MonoBehaviour
 {
     FirebaseDatabase database;
@@ -101,9 +101,9 @@ public class InventoryManager : MonoBehaviour
 
     void RefreshUI()
     {
-        AntidoteCountText.text = "antidote : " + GetItemCount("antidote");
-        CleaningBrushCountText.text = "cleaning brush : " + GetItemCount("cleaning brush");
-        GunCountText.text = "Gun : " + GetItemCount("Gun");
+        AntidoteCountText.text = "antidote : " + GetItemCount("Antidote_Count");
+        CleaningBrushCountText.text = "cleaning brush : " + GetItemCount("Brush_Count");
+        GunCountText.text = "Gun : " + GetItemCount("Gun_Count");
     }
 
     int GetItemCount(string itemName)
@@ -176,5 +176,9 @@ public class InventoryManager : MonoBehaviour
                     });
                 }
             });
+    }
+    public void OnClickGameResult()
+    {
+        SceneManager.LoadScene("GameResultScene");
     }
 }

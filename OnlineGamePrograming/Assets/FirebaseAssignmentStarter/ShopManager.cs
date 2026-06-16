@@ -24,6 +24,7 @@ public class ShopManager : MonoBehaviour
     string userKey;
     int currentCoin;
     Dictionary<string, int> inventory = new Dictionary<string, int>();
+    Dictionary<string, bool> unitList = new Dictionary<string, bool>();
 
     void Start()
     {
@@ -73,6 +74,9 @@ public class ShopManager : MonoBehaviour
                 string inventoryJson = snapshot.Child("Inventory").Value.ToString();
                 inventory = JsonConvert.DeserializeObject<Dictionary<string, int>>(inventoryJson);
 
+                string unitJson = snapshot.Child("UnitList").Value.ToString();
+                unitList = JsonConvert.DeserializeObject<Dictionary<string, bool>>(unitJson);
+
                 dispatcher.Enqueue(() =>
                 {
                     RefreshUI();
@@ -88,17 +92,17 @@ public class ShopManager : MonoBehaviour
 
     public void OnClickBuyAntidote()
     {
-        BuyItem("antidote", 100);
+        BuyItem("Antidote_Count", 100);
     }
 
     public void OnClickBuyCleaningbrush()
     {
-        BuyItem("cleaning brush", 500);
+        BuyItem("Brush_Count", 500);
     }
 
     public void OnClickBuyGun()
     {
-        BuyItem("Gun", 200);
+        BuyItem("Gun_Count", 300);
     }
 
     void BuyItem(string itemName, int price)
@@ -159,5 +163,75 @@ public class ShopManager : MonoBehaviour
         Debug.Log("씬 이름 : " + NextSceneName);
         SceneManager.LoadScene(NextSceneName);
         
+    }
+
+    public void OnClickBuyUnit2()
+    {
+        BuyUnit("Unit2", 50);
+    }
+
+    public void OnClickBuyUnit3()
+    {
+        BuyUnit("Unit3", 100);
+    }
+
+    void BuyUnit(string unitName, int price)
+    {
+        if (!unitList.ContainsKey(unitName))
+        {
+            MessageText.text = "존재하지 않는 유닛입니다.";
+            return;
+        }
+
+        if (unitList[unitName])
+        {
+            MessageText.text = "이미 보유한 유닛입니다.";
+            return;
+        }
+
+        if (currentCoin < price)
+        {
+            MessageText.text = "코인이 부족합니다.";
+            return;
+        }
+
+        currentCoin -= price;
+        unitList[unitName] = true;
+
+        SaveUnitData(unitName);
+    }
+
+    void SaveUnitData(string boughtUnitName)
+    {
+        string unitJson = JsonConvert.SerializeObject(unitList);
+
+        Dictionary<string, object> updateData =
+            new Dictionary<string, object>();
+
+        updateData["Coin"] = currentCoin;
+        updateData["UnitList"] = unitJson;
+
+        reference
+            .Child("UserInfo")
+            .Child(userKey)
+            .UpdateChildrenAsync(updateData)
+            .ContinueWith(task =>
+            {
+                if (task.IsFaulted)
+                {
+                    dispatcher.Enqueue(() =>
+                    {
+                        MessageText.text = "유닛 구매 저장 실패";
+                    });
+
+                    return;
+                }
+
+                dispatcher.Enqueue(() =>
+                {
+                    RefreshUI();
+                    MessageText.text = boughtUnitName + " 구매 완료";
+                });
+            });
     }
 }

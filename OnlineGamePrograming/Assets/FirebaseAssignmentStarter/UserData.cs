@@ -32,9 +32,10 @@ public class UserData
         }
 
         Dictionary<string, int> inventory = new Dictionary<string, int>();
-        inventory["antidote"] = 0;
-        inventory["cleaning brush"] = 0;
-        inventory["Gun"] = 0;
+
+        inventory["Antidote_Count"] = 0;
+        inventory["Brush_Count"] = 0;
+        inventory["Gun_Count"] = 0;
 
         UnitList = JsonConvert.SerializeObject(unitList);
         Inventory = JsonConvert.SerializeObject(inventory);
