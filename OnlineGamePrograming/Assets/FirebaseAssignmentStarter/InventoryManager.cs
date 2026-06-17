@@ -118,34 +118,35 @@ public class InventoryManager : MonoBehaviour
 
     public void OnClickUseAntidote()
     {
-        UseItem("antidote");
+        UseItem("Antidote_Count", "Antidote");
     }
 
     public void OnClickUseCleaningbrush()
     {
-        UseItem("cleaning brush");
+        UseItem("Brush_Count", "Cleaning Brush");
     }
 
     public void OnClickUseGun()
     {
-        UseItem("Gun");
+        UseItem("Gun_Count", "Gun");
     }
-
-    void UseItem(string itemName)
+    void UseItem(string itemKey, string displayName)
     {
-        if (!inventory.ContainsKey(itemName))
+        if (!inventory.ContainsKey(itemKey))
         {
-            MessageText.text = itemName + " 아이템이 구매가 필요합니다.";
-            return;
-        }
-        if(inventory[itemName] <= 0)
-        {
-            MessageText.text = itemName + " 아이템이 부족합니다.";
+            MessageText.text = displayName + " 아이템이 구매가 필요합니다.";
             return;
         }
 
-        inventory[itemName]--;
-        SaveInventory(itemName);
+        if (inventory[itemKey] <= 0)
+        {
+            MessageText.text = displayName + " 아이템이 부족합니다.";
+            return;
+        }
+
+        inventory[itemKey]--;
+
+        SaveInventory(displayName);
     }
 
     void SaveInventory(string usedItemName)
@@ -180,5 +181,15 @@ public class InventoryManager : MonoBehaviour
     public void OnClickGameResult()
     {
         SceneManager.LoadScene("GameResultScene");
+    }
+
+    public void OnClickShop()
+    {
+        SceneManager.LoadScene("ShopScene");
+    }
+
+    public void OnClickAuction()
+    {
+        SceneManager.LoadScene("AuctionScene");
     }
 }

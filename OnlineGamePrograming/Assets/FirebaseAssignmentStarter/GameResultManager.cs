@@ -21,6 +21,7 @@ public class GameResultManager : MonoBehaviour
     [SerializeField] Text BestScoreText;
     [SerializeField] Text RewardText;
     [SerializeField] Text MessageText;
+    [SerializeField] Button SaveButton;
 
     [Header("Scene")]
     [SerializeField] string InventorySceneName = "InventoryScene";
@@ -37,6 +38,7 @@ public class GameResultManager : MonoBehaviour
     int totalReward;
 
     bool isNewRecord;
+    bool rewardClaimed = false;
 
     void Start()
     {
@@ -127,6 +129,13 @@ public class GameResultManager : MonoBehaviour
 
     public void OnClickSaveResult()
     {
+
+        if (rewardClaimed)
+        {
+            MessageText.text = "이미 받은 보상입니다!";
+            return;
+        }
+
         int newCoin = currentCoin + totalReward;
 
         int newBestScore = currentBestScore;
@@ -163,6 +172,10 @@ public class GameResultManager : MonoBehaviour
                 {
                     currentCoin = newCoin;
                     currentBestScore = newBestScore;
+
+                    rewardClaimed = true;
+
+                    SaveButton.interactable = false;
 
                     MessageText.text =
                         "결과 저장 완료!";

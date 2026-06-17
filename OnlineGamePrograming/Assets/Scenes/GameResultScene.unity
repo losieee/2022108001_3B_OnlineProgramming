@@ -837,6 +837,7 @@ MonoBehaviour:
   BestScoreText: {fileID: 363311312}
   RewardText: {fileID: 999471134}
   MessageText: {fileID: 1422069532}
+  SaveButton: {fileID: 1406232357}
   InventorySceneName: InventoryScene
 --- !u!1 &832575517
 GameObject:
