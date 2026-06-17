@@ -1,0 +1,230 @@
+1. 구현한 기능 목록
+
+회원 시스템
+
+* 닉네임을 이용한 회원가입 기능
+* 중복 닉네임 검사 기능
+* 로그인 기능
+* 로그인 성공 시 UserKey와 NickName 저장
+
+상점 시스템
+
+* Firebase에 저장된 코인 불러오기
+* 아이템 구매 기능
+* 코인 부족 시 구매 불가 처리
+* 구매 후 Firebase 데이터 저장
+
+인벤토리 시스템
+
+* Firebase에 저장된 인벤토리 불러오기
+* 아이템 개수 표시
+* 아이템 사용 기능
+* 사용 시 개수 감소 및 Firebase 저장
+
+유닛 구매 시스템 (심화 1)
+
+* Unit2, Unit3 구매 기능
+* 이미 보유한 유닛 재구매 방지
+* UnitList 데이터 Firebase 저장
+
+게임 결과 시스템 (심화 2)
+
+* 랜덤 점수 생성
+* 결과 저장 기능
+* 최고 점수 갱신 기능
+* 게임 보상 코인 지급
+* 최고 점수 갱신 시 추가 보상 지급
+
+거래소 시스템 (심화 3)
+
+* 아이템 판매 등록 기능
+* 거래소 매물 조회 기능
+* 아이템 구매 기능
+* 구매자 코인 감소
+* 구매자 인벤토리 증가
+* 판매자 코인 증가
+* 판매 완료 시 매물 삭제
+
+---
+
+2. 본인이 만든 아이템 3개 이상 설명
+
+Antidote (해독제)
+
+오염 지역 탐험 시 사용할 수 있는 회복용 아이템을 가정하여 제작하였다.
+
+Cleaning Brush (청소솔)
+
+오염물을 제거하는 청소 도구를 가정하여 제작하였다.
+
+Gun (총)
+
+적대적인 생물이나 몬스터를 제거하기 위한 장비를 가정하여 제작하였다.
+
+---
+
+3. 아이템 가격표
+
+| 아이템 이름         | 가격       |
+| -------------- | -------- |
+| Antidote       | 100 Coin |
+| Cleaning Brush | 500 Coin |
+| Gun            | 300 Coin |
+
+---
+
+4. Firebase 데이터 구조 설명
+
+Firebase Realtime Database에는 UserInfo를 최상위 노드로 사용하였다.
+
+구조는 다음과 같다.
+
+UserInfo
+
+└── UserKey
+
+```
+  ├── NickName
+
+  ├── Coin
+
+  ├── Score
+
+  ├── UnitList
+
+  └── Inventory
+```
+
+예시)
+
+{
+"UserInfo": {
+"-OvABC123": {
+"NickName": "LEE",
+"Coin": 1000,
+"Score": 2500,
+"UnitList": "{"Unit1":true,"Unit2":true,"Unit3":false}",
+"Inventory": "{"Antidote_Count":2,"Brush_Count":1,"Gun_Count":0}"
+}
+}
+}
+
+---
+
+5. PlayerPrefs에 저장한 값 설명
+
+로그인 상태를 유지하기 위해 PlayerPrefs를 사용하였다.
+
+저장한 값은 다음과 같다.
+
+UserKey
+
+Firebase에서 생성된 사용자 고유 Key를 저장한다.
+
+예시
+
+PlayerPrefs.SetString("UserKey", userKey);
+
+UserNickName
+
+로그인한 사용자의 닉네임을 저장한다.
+
+예시
+
+PlayerPrefs.SetString("UserNickName", nickName);
+
+저장된 UserKey를 이용하여 각 씬에서 현재 로그인한 사용자의 데이터를 불러올 수 있도록 구현하였다.
+
+---
+
+6. Inventory JSON 처리 방식 설명
+
+Firebase Realtime Database는 Dictionary를 직접 저장하기 어려워 JSON 문자열 형태로 저장하였다.
+
+예시 Dictionary
+
+Dictionary<string, int> inventory =
+new Dictionary<string, int>();
+
+inventory["Antidote_Count"] = 2;
+inventory["Brush_Count"] = 1;
+inventory["Gun_Count"] = 0;
+
+저장 시
+
+JsonConvert.SerializeObject()를 사용하여 JSON 문자열로 변환하였다.
+
+예시
+
+{
+"Antidote_Count": 2,
+"Brush_Count": 1,
+"Gun_Count": 0
+}
+
+불러올 때는
+
+JsonConvert.DeserializeObject<Dictionary<string, int>>()
+
+를 사용하여 다시 Dictionary 형태로 변환하였다.
+
+이를 통해 아이템 구매, 사용, 거래소 기능에서 데이터를 쉽게 관리할 수 있었다.
+
+---
+
+7. 실행 중 발생한 문제와 해결 방법
+
+문제 1. 회원가입 직후 로그인이 실패하는 문제
+
+회원가입 후 Firebase에는 데이터가 저장되었지만 즉시 로그인 시 "존재하지 않는 닉네임입니다."가 출력되는 현상이 발생하였다.
+
+원인
+
+Firebase에 데이터가 저장된 직후 읽기 요청이 발생하면서 데이터 반영이 완료되기 전에 로그인을 시도한 경우였다.
+
+해결 방법
+
+회원가입 완료 후 잠시 기다린 뒤 로그인하도록 테스트하였으며, 이후 정상적으로 로그인되는 것을 확인하였다.
+
+---
+
+문제 2. Inventory 구조 변경 후 아이템 사용 불가
+
+기존에는 아이템 이름(Potion, Bomb 등)을 Key로 사용하였으나 Inventory 구조를 변경하면서 Antidote_Count, Brush_Count, Gun_Count 형태로 저장하도록 수정하였다.
+
+원인
+
+아이템 사용 함수가 변경 전 Key를 참조하고 있었기 때문이다.
+
+해결 방법
+
+GetInventoryKey() 함수를 이용하여 아이템 이름과 Inventory Key를 매핑하도록 수정하였다.
+
+---
+
+문제 3. 게임 결과 보상 무한 획득 문제
+
+결과 저장 버튼을 여러 번 누르면 동일한 결과에 대한 보상을 계속 받을 수 있었다.
+
+원인
+
+보상 지급 여부를 확인하는 기능이 없었기 때문이다.
+
+해결 방법
+
+결과 저장 후에는 해당 결과에 대한 보상을 다시 받을 수 없도록 처리하여 점수 1회당 보상 1회만 지급되도록 수정하였다.
+
+---
+
+문제 4. 거래소 구매 기능 구현 문제
+
+거래소에서 구매 시 구매자 정보, 판매자 정보, 매물 삭제를 모두 처리해야 했다.
+
+해결 방법
+
+1. 구매자 코인 감소
+2. 구매자 인벤토리 증가
+3. 판매자 코인 증가
+4. 거래소 매물 삭제
+
+순서로 처리하여 거래가 정상적으로 완료되도록 구현하였다.

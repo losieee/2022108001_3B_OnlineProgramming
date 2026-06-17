@@ -1693,7 +1693,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 793202693}
         m_TargetAssemblyTypeName: InventoryManager, Assembly-CSharp
-        m_MethodName: OnClickShop
+        m_MethodName: OnClickAuction
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
